@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+checkpoints/
+results/
+*.egg-info/
+.DS_Store
+paper/figures/*.pdf
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.synctex.gz
