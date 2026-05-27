@@ -107,9 +107,21 @@ def linear_probe_mi(
         accuracy = clf.score(X_test, y_test)
 
         probs = clf.predict_proba(X_test)
-        ce = -np.mean(
-            np.log(probs[np.arange(len(y_test)), y_test] + 1e-10)
-        )
+        # Align test labels with the classifier's seen classes. It's possible
+        # some token labels appear only in the held-out test set and were
+        # never observed during training; `predict_proba` then doesn't
+        # include probabilities for those classes. Handle such cases by
+        # assigning a tiny probability (high loss) for unseen classes.
+        class_pos = {c: i for i, c in enumerate(clf.classes_)}
+        ce_vals = []
+        for i, y in enumerate(y_test):
+            pos = class_pos.get(y)
+            if pos is None:
+                # Unseen class in training set -> very low probability
+                ce_vals.append(-np.log(1e-10))
+            else:
+                ce_vals.append(-np.log(probs[i, pos] + 1e-10))
+        ce = float(np.mean(ce_vals))
 
         results.append({"layer": l, "accuracy": accuracy, "cross_entropy": ce})
         print(f"  Layer {l}: acc={accuracy:.4f}, CE={ce:.4f}")
@@ -125,7 +137,14 @@ def subspace_alignment(model: TransformerLM, n_components: int = 64):
     E = model.get_embedding_matrix().cpu().numpy()
     P = model.get_position_matrix()
     if P is None:
-        return {"alpha": 0.0, "principal_angles": [], "pe_spectral_entropy": 0.0}
+        return {
+            "alpha": 0.0,
+            "principal_angles_deg": [],
+            "mean_principal_angle_deg": 0.0,
+            "pe_spectral_entropy": 0.0,
+            "pe_singular_values": [],
+            "embedding_effective_rank": 0.0,
+        }
     P = P.cpu().numpy()
 
     pca_e = PCA(n_components=min(n_components, E.shape[0], E.shape[1]))
@@ -139,7 +158,10 @@ def subspace_alignment(model: TransformerLM, n_components: int = 64):
     n = min(U_E.shape[1], U_P.shape[1])
     angles = subspace_angles(U_E[:, :n], U_P[:, :n])
 
-    alpha = np.linalg.norm(E.T @ P, "fro") / (
+    # Compute Frobenius norm of cross-correlation between token embeddings
+    # and positional encodings. E has shape (vocab_size, d), P has shape
+    # (seq_len, d) so use E @ P.T which yields (vocab_size, seq_len).
+    alpha = np.linalg.norm(E @ P.T, "fro") / (
         np.linalg.norm(E, "fro") * np.linalg.norm(P, "fro") + 1e-10
     )
 
@@ -180,7 +202,14 @@ def representation_entropy(hidden_states: list[np.ndarray]):
     return results
 
 
-def run_analysis(pe_type: str, device: str, checkpoint_dir: str, results_dir: str):
+def run_analysis(
+    pe_type: str,
+    device: str,
+    checkpoint_dir: str,
+    results_dir: str,
+    max_samples: int = 2000,
+    seq_len: int = 512,
+):
     print(f"\n{'='*60}")
     print(f"Analyzing model: {pe_type}")
     print(f"{'='*60}")
@@ -192,7 +221,9 @@ def run_analysis(pe_type: str, device: str, checkpoint_dir: str, results_dir: st
     text = "\n\n".join(ds["text"])
     tokens = torch.tensor(tokenizer.encode(text), dtype=torch.long)
 
-    hidden_states, targets = extract_hidden_states(model, tokens, device)
+    hidden_states, targets = extract_hidden_states(
+        model, tokens, device, max_samples=max_samples, seq_len=seq_len
+    )
 
     print("\n--- Linear Probing ---")
     probe_results = linear_probe_mi(hidden_states, targets)
@@ -232,11 +263,22 @@ def main():
     parser.add_argument("--device", type=str, default="mps")
     parser.add_argument("--checkpoint_dir", type=str, default="checkpoints")
     parser.add_argument("--results_dir", type=str, default="results")
+    parser.add_argument("--max_samples", type=int, default=2000,
+                        help="Maximum number of tokens to sample for hidden states")
+    parser.add_argument("--seq_len", type=int, default=512,
+                        help="Sequence length to use when extracting hidden states")
     args = parser.parse_args()
 
     pe_types = PE_TYPES if args.pe_type == "all" else [args.pe_type]
     for pe in pe_types:
-        run_analysis(pe, args.device, args.checkpoint_dir, args.results_dir)
+        run_analysis(
+            pe,
+            args.device,
+            args.checkpoint_dir,
+            args.results_dir,
+            max_samples=args.max_samples,
+            seq_len=args.seq_len,
+        )
 
 
 if __name__ == "__main__":

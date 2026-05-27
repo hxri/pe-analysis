@@ -1,7 +1,6 @@
 __pycache__/
 *.pyc
 checkpoints/
-results/
 *.egg-info/
 .DS_Store
 paper/figures/*.pdf

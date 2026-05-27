@@ -1,0 +1,11 @@
+{
+  "none": {
+    "pe_type": "none",
+    "final_val_loss": 5.117318058013916,
+    "final_val_ppl": 166.88718713591368,
+    "best_val_loss": 5.115868679682413,
+    "best_val_ppl": 166.6454796681694,
+    "total_steps": 5920,
+    "params": 29946240
+  }
+}

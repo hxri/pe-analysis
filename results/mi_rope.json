@@ -1,0 +1,85 @@
+{
+  "pe_type": "rope",
+  "probe_results": [
+    {
+      "layer": 0,
+      "accuracy": 0.4830729166666667,
+      "cross_entropy": 9.238385051342453
+    },
+    {
+      "layer": 1,
+      "accuracy": 0.6549479166666666,
+      "cross_entropy": 8.0490126872334
+    },
+    {
+      "layer": 2,
+      "accuracy": 0.65625,
+      "cross_entropy": 7.993806823402342
+    },
+    {
+      "layer": 3,
+      "accuracy": 0.65625,
+      "cross_entropy": 7.981511827416706
+    },
+    {
+      "layer": 4,
+      "accuracy": 0.6510416666666666,
+      "cross_entropy": 8.000867333405308
+    },
+    {
+      "layer": 5,
+      "accuracy": 0.6393229166666666,
+      "cross_entropy": 8.05356412494259
+    },
+    {
+      "layer": 6,
+      "accuracy": 0.6158854166666666,
+      "cross_entropy": 8.17205407896172
+    }
+  ],
+  "subspace_alignment": {
+    "alpha": 0.0,
+    "principal_angles_deg": [],
+    "mean_principal_angle_deg": 0.0,
+    "pe_spectral_entropy": 0.0,
+    "pe_singular_values": [],
+    "embedding_effective_rank": 0.0
+  },
+  "representation_entropy": [
+    {
+      "layer": 0,
+      "spectral_entropy": 3.2209855834251866,
+      "effective_rank": 25.052799641587846
+    },
+    {
+      "layer": 1,
+      "spectral_entropy": 4.6062956526288765,
+      "effective_rank": 100.11261002160319
+    },
+    {
+      "layer": 2,
+      "spectral_entropy": 4.623539310934786,
+      "effective_rank": 101.85388751167112
+    },
+    {
+      "layer": 3,
+      "spectral_entropy": 4.662297700788376,
+      "effective_rank": 105.87908132869836
+    },
+    {
+      "layer": 4,
+      "spectral_entropy": 4.6695194021360855,
+      "effective_rank": 106.64647604559806
+    },
+    {
+      "layer": 5,
+      "spectral_entropy": 4.655743883437009,
+      "effective_rank": 105.18743809570019
+    },
+    {
+      "layer": 6,
+      "spectral_entropy": 4.523487492221689,
+      "effective_rank": 92.15643304149134
+    }
+  ]
+}
